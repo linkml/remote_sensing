@@ -3,16 +3,13 @@ id: https://w3id.org/linkml/remote-sensing
 name: remote-sensing
 title: Earth Science Measurement Microschemas
 description: >-
-  Named subclasses of Measurement for specific earth science observation types.
-  Each class maps the measurement_type slot to equivalent CURIEs from multiple
-  source vocabularies (CF Conventions, SWEET, ENVO, BERVO, PATO) via rules,
-  and constrains valid units (UCUM) and matrices (ENVO).
+  Satellite metadata
 version: 0.1.0
 license: BSD-3-Clause
 
 prefixes:
   linkml:  https://w3id.org/linkml/
-  remses:      https://w3id.org/linkml/remote-sensing/
+  remses:  https://w3id.org/linkml/remote-sensing/
   ENVO:    http://purl.obolibrary.org/obo/ENVO_
   BERVO:   http://purl.obolibrary.org/obo/BERVO_
   sweet:   http://sweetontology.net/
@@ -34,22 +31,23 @@ classes:
       - y_dim
       - z_dim
   Dimension:
-    description:
+    description: spatial dimention/direction
     slots:
-      - direction
+      - direction #do we need to specify x, y, z here if it is specified in the slot?
       - dimension_type
       - dimension_size
       - resolution
-      - reference
+      - reference_point
   Resolution:
-    description:
+    description: pixel size or cell size
     slots:
-      - value
-      - unit
+      - value #always a real number - no negative numbers
+      - unit #always should be a length unit
   DataCollection:
     description:
     slots:
       - collection_id
+      - grid_id
       - spatial_resolution
       - temporal_resolution
       - instrument
@@ -64,18 +62,22 @@ classes:
     slots:
   Instrument:
     description:
-    slots:
+    slots: # we need to capture info about instruments and platforms - not just controlled vocab
   Platform:
     description:
     slots:
   TemporalExtent:
-    description:
+    description: amount of time that the data covers - define temporal reference
     slots:
+      - start_time
+      - stop_time
   SpatialExtent:
-    description:
+    description: spatial extent of the data
     slots:
+      - spatial_type #bounding box, polygon, line, point
+      # all of these may need to be their own entity - range can be any one of those
   Variable:
-    description:
+    description: time series of data that is part of a collection and measures one thing
     slots:
       - variable_id
       - variable_label
@@ -103,11 +105,11 @@ classes:
 
 slots:
   grid_id:
-    description:
+    description: internal NASA identifier
     range:
   epsg_code:
-    description:
-    range:
+    description: stands for European Petroleum Survey Group An EPSG code is a unique number that identifies a specific coordinate reference system (CRS), datum, map projection, or unit of measurement in the EPSG Geodetic Parameter Dataset. EPSG stands for European Petroleum Survey Group, and the dataset is maintained by the IOGP Geomatics Committee. https://epsg.io/4326#google_vignette
+    range: there are a lot of them but they do not change often
   x_dim:
     description:
     range: Dimension
@@ -121,17 +123,17 @@ slots:
     description:
     range: DirectionEnum
   dimension_type:
-    description:
+    description: not always lat or lon, could be long track or cross track, not always all three
     range: DimensionEnum
   dimension_size:
-    description:
+    description: the number of fields along that dimension - related to resolution
     range:
   resolution:
     description:
-    range:
-  reference:
-    description:
-    range:
+    range: Resolution
+  reference_point:
+    description: where is the reference point in relation to a grid element
+    range: ReferencePointEnum
   value:
     description:
     range:
@@ -142,11 +144,11 @@ slots:
     description:
     range:
   spatial_resolution:
-    description:
-    range:
+    description: 
+    range: SpatialResolution
   temporal_resolution:
     description:
-    range:
+    range: TemporalResolution
   instrument:
     description:
     range: Instrument
@@ -155,15 +157,15 @@ slots:
     range: Platform
   spatial_extent:
     description:
-    range:
+    range: one of many geospatial constructs
   temporal_extent:
     description:
-    range:
+    range: DateTime
   variable_id:
     description:
     range:
-  variable_label:
-    description:
+  variable_name:
+    description: alphanumeric name used by NASA - like local identifier
     range:
   valid_range_min:
     description:
@@ -178,25 +180,27 @@ slots:
     description:
     range:
   scale:
-    description:
+    description: do I need to multiply the value by anything to get the actual value - this might be useful for very large values, default is one
     range:
   offset:
-    description:
+    description: do I need to add or subtract anything to get the real value - default is zero
     range:
   measurement_object: #not sure what this is
-    description:
+    description: thing that you actually measured - in example this is the tree
     range:
   measurement_type: #CURIE
-    description:
+    description: the CURIE for measurement object
     range: uriorcurie
+  measured_quantity:
+    description: in example, this is the tree height
   context: #not sure what this is
-    description:
-    range:
+    description: did I measure this in my backyard, my tire, the ocean , etc
+    range: ContextEnum
   variable_type: #not sure what this is
-    description:
-    range:
+    description: science vs ancillary
+    range: VariableTypeEnum
   associated_collection:
-    description:
+    description: the identifier for the collection that contains this variable
     range: DataCollection
   associated_variable:
     description:
@@ -236,3 +240,13 @@ enums:
         description:
       elevation:
         description:
+      cross_track:
+      along_track:
+  ReferencePointEnum:
+    description:
+    permissible_values:
+      center:
+      bottom:
+      top:
+      center_right:
+      center_bottom:
